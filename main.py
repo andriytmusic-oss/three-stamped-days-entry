@@ -6,6 +6,7 @@ from the founder run, word for word, day stamp included. It is
 refreshed after each further stamped day.
 """
 import os
+import re
 import sys
 
 
@@ -22,7 +23,9 @@ def main() -> int:
     if any(ord(ch) < 32 and ch not in "\n\t" for ch in text):
         print("build log holds control characters", file=sys.stderr)
         return 1
-    if "Day " not in text:
+    # Each finished day carries a stamp like "Day 2, RIBBON."; a log
+    # without at least one stamped day is not the site's record.
+    if not re.search(r"^Day \d+, [A-Z]+\.", text, re.MULTILINE):
         print("build log carries no day stamp", file=sys.stderr)
         return 1
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
